@@ -29,7 +29,7 @@ export async function writeAudit(
       action: entry.action,
       decision: decisionFor(entry.action, entry.decision),
       targetType: targetTypeFor(entry.action),
-      targetId: entry.refundId ?? null,
+      targetId: entry.targetId ?? entry.refundId ?? null,
       refundId: entry.refundId ?? null,
       customerId: entry.customerId ?? null,
       amount: entry.amount ?? null,

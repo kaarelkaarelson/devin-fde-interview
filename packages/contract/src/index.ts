@@ -72,6 +72,7 @@ export interface AuditRequest {
   action: AuditAction;
   decision?: AuditDecision;
   refundId?: string | null;
+  targetId?: string | null;
   customerId?: string | null;
   amount?: number | null;
   fromState?: string | null;

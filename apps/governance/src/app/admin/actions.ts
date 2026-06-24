@@ -37,8 +37,10 @@ export async function changeRole(formData: FormData) {
     actorEmail: caller.email,
     role: caller.role,
     sourceApp: "governance",
+    targetId: target.email,
     fromState: oldRole,
     toState: newRole,
+    // Human-readable fallback (also keeps free-text audit search working).
     reason: `changed ${target.email} from ${ROLE_LABELS[oldRole as Role] ?? oldRole} to ${ROLE_LABELS[newRole as Role] ?? newRole}`,
   });
 

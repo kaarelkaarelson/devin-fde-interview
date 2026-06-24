@@ -8,7 +8,10 @@ export interface AuditRowView {
   action: string;
   decision: string | null;
   refundId: string | null;
+  targetId: string | null;
   amount: number | null;
+  fromState: string | null;
+  toState: string | null;
   reason: string | null;
 }
 
@@ -44,6 +47,35 @@ function DecisionBadge({ decision }: { decision: string | null }) {
       {decision}
     </span>
   );
+}
+
+// A small bordered tag for a role value (black-and-white admin style).
+function RoleTag({ role }: { role: string | null }) {
+  if (!role) return <span className="text-zinc-400">—</span>;
+  return (
+    <span className="inline-block whitespace-nowrap border border-black bg-white px-1.5 py-0.5 text-[11px] font-medium">
+      {ROLE_LABELS[role as Role] ?? role}
+    </span>
+  );
+}
+
+// Renders the "Detail / reason" cell. Role changes get a structured, scannable
+// layout: <target> [From role] → [To role]. Everything else falls back to the
+// free-text reason.
+function DetailCell({ row }: { row: AuditRowView }) {
+  if (row.action === "user.role_changed" && (row.fromState || row.toState)) {
+    return (
+      <div className="flex flex-wrap items-center gap-1.5">
+        {row.targetId && (
+          <span className="font-mono text-xs">{row.targetId}</span>
+        )}
+        <RoleTag role={row.fromState} />
+        <span aria-hidden className="font-bold">→</span>
+        <RoleTag role={row.toState} />
+      </div>
+    );
+  }
+  return <span>{row.reason ?? "—"}</span>;
 }
 
 // Scannable, bordered black-and-white audit table. Used on /audit and (compact)
@@ -110,7 +142,9 @@ export function AuditTable({
                   </td>
                 </>
               )}
-              <td className="px-3 py-2 text-xs text-zinc-700">{r.reason ?? "—"}</td>
+              <td className="px-3 py-2 text-xs text-zinc-700">
+                <DetailCell row={r} />
+              </td>
             </tr>
           ))}
         </tbody>

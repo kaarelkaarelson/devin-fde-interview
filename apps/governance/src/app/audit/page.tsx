@@ -106,7 +106,10 @@ export default async function AuditPage({
     action: r.action,
     decision: r.decision,
     refundId: r.refundId,
+    targetId: r.targetId,
     amount: r.amount != null ? Number(r.amount) : null,
+    fromState: r.fromState,
+    toState: r.toState,
     reason: r.reason,
   }));
 

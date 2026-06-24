@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import {
   REFUND_STATUS_LABELS,
   type RefundStatus,
@@ -33,8 +32,40 @@ export default async function QueuePage({
   searchParams: Promise<{ status?: string }>;
 }) {
   const session = await getSession();
-  if (!session) redirect("/");
 
+  // ---- Unauthenticated: show landing page ----
+  if (!session) {
+    const appBase = process.env.APP_BASE_URL ?? "http://localhost:3000";
+    const govBase = process.env.GOVERNANCE_BASE_URL ?? "http://localhost:3001";
+    const loginHref = `${govBase}/sso/start?returnTo=${encodeURIComponent(appBase)}`;
+
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-slate-50 via-white to-indigo-50 px-6 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-500 text-3xl font-bold text-white shadow-lg shadow-indigo-200">
+          ↺
+        </div>
+        <h1 className="mt-6 text-4xl font-semibold tracking-tight text-slate-900">
+          Refund Tool
+        </h1>
+        <p className="mt-3 max-w-md text-base text-slate-500">
+          Operations console for reviewing, approving, and processing customer
+          refund requests.
+        </p>
+        <a
+          href={loginHref}
+          className="mt-8 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+        >
+          Sign in to continue
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        <p className="mt-12 text-xs text-slate-400">
+          Authenticated via Governance SSO
+        </p>
+      </main>
+    );
+  }
+
+  // ---- Authenticated: show refund queue ----
   const { status } = await searchParams;
   const { roleLabel } = await getLiveRole(session.email);
 

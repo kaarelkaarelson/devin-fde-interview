@@ -5,13 +5,17 @@ const SESSION_COOKIE = "refund_session";
 
 // Public paths that don't require a session.
 const PUBLIC_PREFIXES = ["/sso/consume"];
+const PUBLIC_EXACT = ["/"];
 
 // Next.js 16 boundary. Guards all refund pages: if there's no valid session
 // cookie, redirect to the governance SSO hub with returnTo set to the page.
 export async function proxy(request: NextRequest) {
   const { pathname, origin } = request.nextUrl;
 
-  if (PUBLIC_PREFIXES.some((p) => pathname.startsWith(p))) {
+  if (
+    PUBLIC_EXACT.includes(pathname) ||
+    PUBLIC_PREFIXES.some((p) => pathname.startsWith(p))
+  ) {
     return NextResponse.next();
   }
 
