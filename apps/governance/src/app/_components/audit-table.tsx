@@ -5,6 +5,7 @@ export interface AuditRowView {
   createdAt: string; // ISO
   actorEmail: string | null;
   actorRole: string | null;
+  sourceApp: string | null;
   action: string;
   decision: string | null;
   refundId: string | null;
@@ -13,6 +14,26 @@ export interface AuditRowView {
   fromState: string | null;
   toState: string | null;
   reason: string | null;
+}
+
+const APP_LABELS: Record<string, string> = {
+  refund: "Refund",
+  governance: "Governance",
+};
+
+// Bordered tag showing which app produced the event.
+function AppBadge({ app }: { app: string | null }) {
+  if (!app) return <span className="text-zinc-400">—</span>;
+  const isRefund = app === "refund";
+  return (
+    <span
+      className={`inline-block whitespace-nowrap border px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide ${
+        isRefund ? "border-black bg-white text-black" : "border-black bg-black text-white"
+      }`}
+    >
+      {APP_LABELS[app] ?? app}
+    </span>
+  );
 }
 
 function fmtTime(iso: string) {
@@ -110,12 +131,9 @@ export function AuditTable({
             <th className="px-3 py-2 font-semibold">Role</th>
             <th className="px-3 py-2 font-semibold">Action</th>
             <th className="px-3 py-2 font-semibold">Decision</th>
-            {!compact && (
-              <>
-                <th className="px-3 py-2 font-semibold">Refund ID</th>
-                <th className="px-3 py-2 font-semibold">Amount</th>
-              </>
-            )}
+            <th className="px-3 py-2 font-semibold">App</th>
+            <th className="px-3 py-2 font-semibold">Refund ID</th>
+            {!compact && <th className="px-3 py-2 font-semibold">Amount</th>}
             <th className="min-w-[22rem] px-3 py-2 font-semibold">
               Detail / reason
             </th>
@@ -137,17 +155,16 @@ export function AuditTable({
               <td className="px-3 py-2">
                 <DecisionBadge decision={r.decision} />
               </td>
+              <td className="px-3 py-2">
+                <AppBadge app={r.sourceApp} />
+              </td>
+              <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">
+                {r.refundId ?? "—"}
+              </td>
               {!compact && (
-                <>
-                  <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">
-                    {r.refundId ?? "—"}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">
-                    {r.amount != null
-                      ? `$${r.amount.toFixed(2)}`
-                      : "—"}
-                  </td>
-                </>
+                <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">
+                  {r.amount != null ? `$${r.amount.toFixed(2)}` : "—"}
+                </td>
               )}
               <td className="min-w-[22rem] px-3 py-2 text-xs text-zinc-700">
                 <DetailCell row={r} />

@@ -23,6 +23,7 @@ export default async function AdminPage() {
     createdAt: r.createdAt.toISOString(),
     actorEmail: r.actorEmail,
     actorRole: r.actorRole,
+    sourceApp: r.sourceApp,
     action: r.action,
     decision: r.decision,
     refundId: r.refundId,

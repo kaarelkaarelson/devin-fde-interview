@@ -30,6 +30,7 @@ interface AuditSearchParams {
   range?: string;
   actor?: string;
   action?: string;
+  app?: string;
 }
 
 export default async function AuditPage({
@@ -48,8 +49,9 @@ export default async function AuditPage({
   const range = sp.range === "all" ? "all" : "24h";
   const actor = sp.actor ?? "";
   const action = sp.action ?? "";
+  const app = sp.app === "refund" || sp.app === "governance" ? sp.app : "";
 
-  const hasFilters = Boolean(q || actor || action || sp.range);
+  const hasFilters = Boolean(q || actor || action || app || sp.range);
 
   // Log exactly one audit.viewed when the page is opened (no active filters),
   // never on filter/search changes.
@@ -66,6 +68,7 @@ export default async function AuditPage({
   const base: Prisma.AuditLogWhereInput = {};
   if (actor) base.actorEmail = actor;
   if (action) base.action = action;
+  if (app) base.sourceApp = app;
   if (q) {
     const c = { contains: q, mode: "insensitive" as const };
     base.OR = [
@@ -103,6 +106,7 @@ export default async function AuditPage({
     createdAt: r.createdAt.toISOString(),
     actorEmail: r.actorEmail,
     actorRole: r.actorRole,
+    sourceApp: r.sourceApp,
     action: r.action,
     decision: r.decision,
     refundId: r.refundId,
@@ -171,6 +175,17 @@ export default async function AuditPage({
                   {e}
                 </option>
               ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-semibold uppercase tracking-wide">
+              App
+            </span>
+            <select name="app" defaultValue={app} className={inputCls}>
+              <option value="">All apps</option>
+              <option value="refund">Refund</option>
+              <option value="governance">Governance</option>
             </select>
           </label>
 
