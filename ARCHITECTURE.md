@@ -28,7 +28,7 @@ flowchart LR
 
     A0(["Auth0<br/>OIDC IdP"])
 
-    ADMIN -->|"govern"| GUI
+    ADMIN -->|"governs"| GUI
     AGENT -->|"uses tool"| RUI
 
     RSRV -.->|"SSO redirect"| GSRV
