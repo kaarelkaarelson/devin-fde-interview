@@ -67,7 +67,12 @@ function DetailCell({ row }: { row: AuditRowView }) {
     return (
       <div className="flex flex-wrap items-center gap-1.5">
         {row.targetId && (
-          <span className="font-mono text-xs">{row.targetId}</span>
+          <>
+            <span className="text-[11px] uppercase tracking-wide text-zinc-500">
+              Target
+            </span>
+            <span className="font-mono text-xs">{row.targetId}</span>
+          </>
         )}
         <RoleTag role={row.fromState} />
         <span aria-hidden className="font-bold">→</span>
