@@ -4,34 +4,40 @@ A **Refund Tool** governed by a separate **Governance Service**. The tool never 
 
 ```mermaid
 flowchart LR
-    U["👤 Staff<br/>Agent · Manager · Auditor"]
+    ADMIN["👤 Admin / Auditor"]
 
-    subgraph REFUND["Refund Tool — :3000 (Next.js)"]
+    subgraph GOV["Governance Service · :3001"]
+        direction TB
+        GUI["Frontend<br/>/admin · /audit"]
+        GSRV["Server · Auth0 SDK<br/>Policy Decision Point"]
+        GDB[("Governance DB<br/>users · policy<br/>audit_log")]
+        PROC["Mock Processor<br/>holds key"]
+        GUI --> GSRV --> GDB
+        GSRV --> PROC
+    end
+
+    AGENT["👤 Agent"]
+
+    subgraph REFUND["Refund Tool · :3000"]
+        direction TB
         RUI["Frontend<br/>Queue · Detail"]
-        RSRV["Server<br/>Server Actions + proxy.ts<br/>(holds no secrets)"]
-        RDB[("Refund DB — Postgres<br/>customers · accounts<br/>transactions · refund_requests")]
+        RSRV["Server<br/>Server Actions · proxy<br/>(holds no secrets)"]
+        RDB[("Refund DB<br/>refunds · customers<br/>accounts · transactions")]
         RUI --> RSRV --> RDB
     end
 
-    subgraph GOV["Governance Service — :3001 (Next.js)"]
-        GUI["Frontend<br/>/admin · /audit"]
-        GSRV["Server<br/>API routes · Auth0 SDK<br/>Policy Decision Point"]
-        GDB[("Governance DB — Postgres<br/>users · policy · audit_log")]
-        PROC["Mock Processor<br/>holds PROCESSOR_API_KEY"]
-        GUI --> GSRV --> GDB
-    end
+    A0(["Auth0<br/>OIDC IdP"])
 
-    A0(["Auth0 — OIDC IdP"])
+    ADMIN -->|"admin / audit"| GUI
+    AGENT -->|"uses tool"| RUI
 
-    U -->|"uses refund tool"| RUI
-    U -->|"manager / auditor: /admin · /audit"| GUI
-
-    RSRV -.->|"no session: redirect → /sso/start"| GSRV
-    GSRV <-->|"OIDC: /auth/login + /auth/callback (Auth Code + PKCE)"| A0
-    GSRV -->|"signed HS256 JWT → refund /sso/consume (sets refund_session cookie)"| RSRV
-    RSRV -->|"POST /api/authorize · /api/audit · /api/proxy/execute_refund (x-service-token)"| GSRV
-    GSRV -->|"holds key → POST /api/processor/refunds"| PROC
+    RSRV -.->|"SSO redirect"| GSRV
+    GSRV -->|"JWT handoff"| RSRV
+    RSRV -->|"API · x-service-token"| GSRV
+    GSRV <-->|"OIDC"| A0
 ```
+
+*Arrow detail:* SSO redirect = refund `→ /sso/start`; JWT handoff = signed HS256 → refund `/sso/consume` (sets `refund_session`); API = the governance endpoints below; OIDC = `/auth/login` + `/auth/callback` (Auth Code + PKCE). Governance's proxy calls the Mock Processor (which holds `PROCESSOR_API_KEY`).
 
 ### How it works (plain language)
 Staff sign in through the Governance SSO hub (OIDC at Auth0); the tool receives a signed JWT and runs on its own session. On every action the tool asks governance **who you are and whether you may** (`/api/authorize`), moves money through governance's **secrets proxy**, and records the event in the shared **audit log** — while managers/auditors use the Governance UI to change roles and review that trail.
@@ -47,8 +53,12 @@ Staff sign in through the Governance SSO hub (OIDC at Auth0); the tool receives 
 | **Roles-only** model + threshold in a **`policy` table** | Simple, demonstrable governance; the approval threshold is editable data, not code. |
 | **`x-service-token`** for service-to-service calls | Lightweight trust boundary between the two servers for the prototype. |
 
-### Governance API
-`POST /api/authorize` → `{allow, requiresApproval, currentRole}` · `POST /api/audit` (append) · `POST /api/proxy/execute_refund` (runs processor with held key) · `GET /auth/*` (OIDC) · `GET /sso/*` (SSO bridge).
+### Governance API (refund → governance, header `x-service-token`)
+- `POST /api/authorize` → `{ allow, requiresApproval, currentRole }` — the policy decision
+- `POST /api/audit` → append one audit event (append-only)
+- `POST /api/proxy/execute_refund` → runs the mock processor with the held key
+- `POST /api/processor/refunds` — internal, key-guarded mock processor
+- **SSO/OIDC:** `GET /sso/start` → `/auth/login` → `/auth/callback` (Auth Code + PKCE) → `/sso/after-login` → refund `GET /sso/consume`
 
 ### Scope & caveats (prototype)
 - **Out of scope (mocked/static):** real Stripe, field-level PII controls, permission groups, secrets manager.
