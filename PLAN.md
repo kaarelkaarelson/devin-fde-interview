@@ -176,7 +176,7 @@ await auth0.users.create({
 
 \`\`\`
 
-\- Use `TEST_USER_PASSWORD=Password123!` for the local demo only.
+\- Use `TEST_USER_PASSWORD=123` for the local demo only.
 
 \- Seed `policy.approval_threshold = 500`.
 
@@ -540,7 +540,7 @@ Use the official Auth0 Next.js SDK in `apps/governance` only. The `refund` app u
 
 \- Create: `agent@example.com`, `manager@example.com`, and `auditor@example.com`.
 
-\- Use the shared local demo password `Password123!`; keep it out of committed `.env.example` files.
+\- Use the shared local demo password `123`; keep it out of committed `.env.example` files.
 
 \- The governance DB seed must use the exact same email addresses. Roles come from the governance DB, not Auth0 roles/groups/claims.
 
