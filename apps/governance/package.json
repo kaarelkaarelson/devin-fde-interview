@@ -1,0 +1,33 @@
+{
+  "name": "governance",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "prisma generate && next build",
+    "start": "next start --port 3001",
+    "typecheck": "tsc --noEmit",
+    "db:reset": "prisma db push --force-reset --skip-generate --accept-data-loss && tsx prisma/seed.ts",
+    "seed:auth0": "tsx scripts/seed-auth0.ts"
+  },
+  "dependencies": {
+    "@auth0/nextjs-auth0": "^4.22.0",
+    "@prisma/client": "^6.2.0",
+    "@refund-platform/contract": "workspace:*",
+    "auth0": "^4.20.0",
+    "jose": "^5.9.6",
+    "next": "16.2.9",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "prisma": "^6.2.0",
+    "tailwindcss": "^4",
+    "tsx": "^4.19.2",
+    "typescript": "^5"
+  }
+}

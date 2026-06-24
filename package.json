@@ -1,0 +1,28 @@
+{
+  "name": "refund-platform",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -n governance,refund -c white,blue \"pnpm --filter governance dev\" \"pnpm --filter refund dev\"",
+    "build": "pnpm --filter governance build && pnpm --filter refund build",
+    "typecheck": "pnpm --filter governance typecheck && pnpm --filter refund typecheck",
+    "lint": "pnpm -r lint",
+    "db:reset": "pnpm --filter governance db:reset && pnpm --filter refund db:reset",
+    "db:generate": "pnpm --filter governance prisma generate && pnpm --filter refund prisma generate"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild",
+      "sharp"
+    ]
+  }
+}

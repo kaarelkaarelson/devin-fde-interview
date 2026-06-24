@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("GOVERNANCE_DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  auth0Sub  String?  @map("auth0_sub")
+  role      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+model Policy {
+  key   String @id
+  value String
+
+  @@map("policy")
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now()) @map("created_at")
+  actorEmail  String?  @map("actor_email")
+  actorRole   String?  @map("actor_role")
+  sourceApp   String?  @map("source_app")
+  action      String
+  decision    String?
+  targetType  String?  @map("target_type")
+  targetId    String?  @map("target_id")
+  refundId    String?  @map("refund_id")
+  customerId  String?  @map("customer_id")
+  amount      Decimal? @db.Decimal(12, 2)
+  fromState   String?  @map("from_state")
+  toState     String?  @map("to_state")
+  reason      String?
+  requestPath String?  @map("request_path")
+  metadata    Json?    @map("metadata_json")
+
+  @@index([createdAt])
+  @@index([actorEmail])
+  @@index([action])
+  @@map("audit_log")
+}

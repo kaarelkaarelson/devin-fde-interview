@@ -1,0 +1,24 @@
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# env
+.env
+.env*.local
+
+# prisma generated clients
+**/src/generated/
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/
+*.tsbuildinfo
+next-env.d.ts
