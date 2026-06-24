@@ -4,7 +4,7 @@ import { verifySessionToken } from "@/lib/jwt";
 const SESSION_COOKIE = "refund_session";
 
 // Public paths that don't require a session.
-const PUBLIC_PREFIXES = ["/sso/consume"];
+const PUBLIC_PREFIXES = ["/sso/consume", "/logout"];
 const PUBLIC_EXACT = ["/"];
 
 // Next.js 16 boundary. Guards all refund pages: if there's no valid session

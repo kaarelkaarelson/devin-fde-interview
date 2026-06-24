@@ -18,11 +18,19 @@ export function Header({
             Refund Tool
           </span>
         </Link>
-        <div className="text-right text-sm">
-          <span className="font-medium">{email}</span>
-          {roleLabel ? (
-            <span className="text-blue-100"> · {roleLabel}</span>
-          ) : null}
+        <div className="flex items-center gap-4">
+          <div className="text-right text-sm">
+            <span className="font-medium">{email}</span>
+            {roleLabel ? (
+              <span className="text-blue-100"> · {roleLabel}</span>
+            ) : null}
+          </div>
+          <a
+            href="/logout"
+            className="rounded-md bg-white/15 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/25"
+          >
+            Log out
+          </a>
         </div>
       </div>
     </header>
