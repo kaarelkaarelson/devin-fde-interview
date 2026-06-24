@@ -59,7 +59,11 @@ export default async function RefundDetailPage({
       authorize({ actorEmail: session.email, action: "reject", amount }),
     ]);
     roleLabel = app.roleLabel;
-    if (app.allow) {
+    // Managers can approve (allowed). For the demo we ALSO surface the Approve
+    // button to Support Agents so the governance denial is visible: clicking it
+    // is rejected server-side, the refund is unchanged, and an authorize.denied
+    // row is written. Auditors stay read-only (no button).
+    if (app.allow || app.currentRole === "agent") {
       buttons.push({ action: "approve", label: "Approve", variant: "primary" });
     }
     if (rej.allow) {
