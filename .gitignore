@@ -22,3 +22,6 @@ pnpm-debug.log*
 .vscode/
 *.tsbuildinfo
 next-env.d.ts
+
+# local demo credentials (not committed)
+DEMO_ACCOUNTS.md
