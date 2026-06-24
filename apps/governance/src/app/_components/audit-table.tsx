@@ -65,7 +65,7 @@ function RoleTag({ role }: { role: string | null }) {
 function DetailCell({ row }: { row: AuditRowView }) {
   if (row.action === "user.role_changed" && (row.fromState || row.toState)) {
     return (
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex items-center gap-1.5 whitespace-nowrap">
         {row.targetId && (
           <>
             <span className="text-[11px] uppercase tracking-wide text-zinc-500">
@@ -116,7 +116,9 @@ export function AuditTable({
                 <th className="px-3 py-2 font-semibold">Amount</th>
               </>
             )}
-            <th className="px-3 py-2 font-semibold">Detail / reason</th>
+            <th className="min-w-[22rem] px-3 py-2 font-semibold">
+              Detail / reason
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -147,7 +149,7 @@ export function AuditTable({
                   </td>
                 </>
               )}
-              <td className="px-3 py-2 text-xs text-zinc-700">
+              <td className="min-w-[22rem] px-3 py-2 text-xs text-zinc-700">
                 <DetailCell row={r} />
               </td>
             </tr>
