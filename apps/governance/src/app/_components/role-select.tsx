@@ -1,16 +1,15 @@
 "use client";
 
-import { useRef, useTransition } from "react";
+import { useOptimistic, useTransition } from "react";
 import { changeRole } from "../admin/actions";
-import type { Role } from "@refund-platform/contract";
+import { ROLE_LABELS, type Role } from "@refund-platform/contract";
 
-const OPTIONS: { value: Role; label: string }[] = [
-  { value: "agent", label: "Support Agent" },
-  { value: "manager", label: "Manager" },
-  { value: "auditor", label: "Auditor" },
-];
+const OPTIONS: Role[] = ["agent", "manager", "auditor"];
 
-// Auto-submits the role change on selection so managers can flip roles live.
+// Controlled select driven by useOptimistic so the change shows immediately and
+// then reconciles to the server-confirmed value after revalidation (no
+// snap-back). The optimistic value automatically reverts to `current` if the
+// server action fails.
 export function RoleSelect({
   userId,
   current,
@@ -18,30 +17,37 @@ export function RoleSelect({
   userId: string;
   current: Role;
 }) {
-  const formRef = useRef<HTMLFormElement>(null);
   const [pending, startTransition] = useTransition();
+  const [optimisticRole, setOptimisticRole] = useOptimistic<Role>(current);
+
+  function onChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    const role = e.target.value as Role;
+    if (role === current) return;
+    startTransition(async () => {
+      setOptimisticRole(role); // instant UI update
+      const fd = new FormData();
+      fd.set("userId", userId);
+      fd.set("role", role);
+      await changeRole(fd); // revalidatePath refreshes `current` to the truth
+    });
+  }
 
   return (
-    <form
-      ref={formRef}
-      action={(fd) => startTransition(() => changeRole(fd))}
-      className="flex items-center gap-2"
-    >
-      <input type="hidden" name="userId" value={userId} />
+    <div className="flex items-center gap-2">
       <select
         name="role"
-        defaultValue={current}
+        value={optimisticRole}
         disabled={pending}
-        onChange={() => formRef.current?.requestSubmit()}
+        onChange={onChange}
         className="border-2 border-black bg-white px-2 py-1 text-sm font-medium disabled:opacity-50"
       >
-        {OPTIONS.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
+        {OPTIONS.map((r) => (
+          <option key={r} value={r}>
+            {ROLE_LABELS[r]}
           </option>
         ))}
       </select>
       {pending && <span className="text-xs text-zinc-500">saving…</span>}
-    </form>
+    </div>
   );
 }
