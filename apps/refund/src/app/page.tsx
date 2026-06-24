@@ -4,7 +4,7 @@ import {
   type RefundStatus,
 } from "@refund-platform/contract";
 import { getSession } from "@/lib/session";
-import { getLiveRole } from "@/lib/role";
+import { authorize } from "@/lib/governance";
 import { prisma } from "@/lib/prisma";
 import { formatMoney, formatDate } from "@/lib/format";
 import { maskAccount } from "@/lib/mask";
@@ -67,7 +67,12 @@ export default async function QueuePage({
 
   // ---- Authenticated: show refund queue ----
   const { status } = await searchParams;
-  const { roleLabel } = await getLiveRole(session.email);
+  const roleRes = await authorize({
+    actorEmail: session.email,
+    action: "process",
+    amount: 0,
+  });
+  const roleLabel = roleRes.roleLabel;
 
   const filter =
     status && VALID_STATUSES.includes(status as RefundStatus)

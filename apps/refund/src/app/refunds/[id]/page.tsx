@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
-import { getLiveRole } from "@/lib/role";
 import { prisma } from "@/lib/prisma";
 import { authorize } from "@/lib/governance";
 import { formatMoney, formatDate, toNumber } from "@/lib/format";
@@ -22,7 +21,6 @@ export default async function RefundDetailPage({
   if (!session) redirect("/");
 
   const { id } = await params;
-  const { roleLabel } = await getLiveRole(session.email);
 
   const refund = await prisma.refundRequest.findUnique({
     where: { id },
@@ -33,12 +31,16 @@ export default async function RefundDetailPage({
   const amount = toNumber(refund.amount);
 
   // Available actions come from governance, per the current status + live role.
+  // The authorize responses include the role, so we extract it from the first call.
   const buttons: ActionButton[] = [];
+  let roleLabel: string | null = null;
+
   if (refund.status === "requested") {
     const [proc, rej] = await Promise.all([
       authorize({ actorEmail: session.email, action: "process", amount }),
       authorize({ actorEmail: session.email, action: "reject", amount }),
     ]);
+    roleLabel = proc.roleLabel;
     if (proc.allow) {
       buttons.push({ action: "process", label: "Process", variant: "primary" });
     } else if (proc.requiresApproval) {
@@ -56,12 +58,21 @@ export default async function RefundDetailPage({
       authorize({ actorEmail: session.email, action: "approve", amount }),
       authorize({ actorEmail: session.email, action: "reject", amount }),
     ]);
+    roleLabel = app.roleLabel;
     if (app.allow) {
       buttons.push({ action: "approve", label: "Approve", variant: "primary" });
     }
     if (rej.allow) {
       buttons.push({ action: "reject", label: "Reject", variant: "danger" });
     }
+  } else {
+    // Terminal states: no authorize calls needed, fetch role separately for header
+    const res = await authorize({
+      actorEmail: session.email,
+      action: "process",
+      amount: 0,
+    });
+    roleLabel = res.roleLabel;
   }
 
   const isTerminal =
