@@ -62,7 +62,8 @@ export type AuditAction =
   | "refund.rejected"
   | "refund.sent_to_approval"
   | "user.role_changed"
-  | "audit.viewed";
+  | "audit.viewed"
+  | "auth.login";
 
 export type AuditDecision = "allowed" | "denied" | "changed" | "info";
 

@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { auth0 } from "@/lib/auth0";
 import { prisma } from "@/lib/prisma";
 import { mintHandoffToken } from "@/lib/jwt";
+import { writeAudit } from "@/lib/audit";
+import type { Role } from "@refund-platform/contract";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +35,14 @@ export async function GET(req: NextRequest) {
   if (!user.auth0Sub) {
     await prisma.user.update({ where: { email }, data: { auth0Sub: sub } });
   }
+
+  // Audit the successful login (who accessed the system, and when).
+  await writeAudit({
+    action: "auth.login",
+    actorEmail: email,
+    role: user.role as Role,
+    sourceApp: "governance",
+  });
 
   const jar = await cookies();
   const stashed = jar.get(RETURN_TO_COOKIE)?.value;

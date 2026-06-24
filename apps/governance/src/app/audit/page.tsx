@@ -23,6 +23,7 @@ const ACTIONS = [
   "refund.sent_to_approval",
   "user.role_changed",
   "audit.viewed",
+  "auth.login",
 ];
 
 interface AuditSearchParams {

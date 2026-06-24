@@ -5,6 +5,7 @@ import type { AuditRequest, AuditAction, AuditDecision } from "@refund-platform/
 function targetTypeFor(action: AuditAction): string {
   if (action === "user.role_changed") return "user";
   if (action === "audit.viewed") return "audit";
+  if (action === "auth.login") return "user";
   return "refund";
 }
 
@@ -14,6 +15,7 @@ function decisionFor(action: AuditAction, explicit?: AuditDecision): AuditDecisi
   if (action === "authorize.allowed") return "allowed";
   if (action === "user.role_changed") return "changed";
   if (action === "audit.viewed") return "info";
+  if (action === "auth.login") return "info";
   return "allowed";
 }
 
