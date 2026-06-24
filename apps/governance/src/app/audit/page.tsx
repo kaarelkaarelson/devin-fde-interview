@@ -2,9 +2,9 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma";
 import { getCurrentUser } from "@/lib/current-user";
-import { writeAudit } from "@/lib/audit";
 import { GovHeader } from "../_components/header";
 import { AuditTable, type AuditRowView } from "../_components/audit-table";
+import { LogAuditView } from "./log-view";
 
 export const dynamic = "force-dynamic";
 
@@ -51,18 +51,8 @@ export default async function AuditPage({
   const action = sp.action ?? "";
   const app = sp.app === "refund" || sp.app === "governance" ? sp.app : "";
 
-  const hasFilters = Boolean(q || actor || action || app || sp.range);
-
-  // Log exactly one audit.viewed when the page is opened (no active filters),
-  // never on filter/search changes.
-  if (!hasFilters) {
-    await writeAudit({
-      action: "audit.viewed",
-      actorEmail: user.email,
-      role: user.role,
-      sourceApp: "governance",
-    });
-  }
+  // audit.viewed is logged once per session from the client (LogAuditView),
+  // not on every render, so tab switches/reloads don't flood the trail.
 
   // ---- Build the filter clause (excluding the date window) ----
   const base: Prisma.AuditLogWhereInput = {};
@@ -125,6 +115,7 @@ export default async function AuditPage({
 
   return (
     <>
+      <LogAuditView />
       <GovHeader email={user.email} role={user.role} active="audit" />
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <h1 className="font-serif text-3xl font-bold tracking-tight">
